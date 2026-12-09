@@ -1,0 +1,75 @@
+id: varietytrials_node_trial_report
+label: 'D7 eorg-variety7 trial reports'
+migration_tags:
+  - varietytrials
+source:
+  plugin: d7_node
+  node_type: trial_report
+  key: migrate
+process:
+  # nids preserved 1:1, so /node/N links keep working (D7 had no aliases).
+  nid: nid
+  type:
+    plugin: default_value
+    default_value: trial_report
+  langcode:
+    plugin: default_value
+    default_value: en
+  title: title
+  # Most reports were imported anonymously (uid 0) and keep that. uid 66 is a
+  # blocked account that is not migrated; its four reports go to uid 1.
+  uid:
+    plugin: static_map
+    source: node_uid
+    bypass: true
+    map:
+      66: 1
+  status: status
+  created: created
+  changed: changed
+  promote: promote
+  sticky: sticky
+  field_description:
+    plugin: sub_process
+    source: field_description
+    process:
+      value: value
+      format:
+        plugin: static_map
+        source: format
+        default_value: plain_text
+        map:
+          filtered_html: filtered_html
+          full_html: filtered_html
+          plain_text: plain_text
+  field_tags:
+    plugin: sub_process
+    source: field_tags
+    process:
+      target_id: tid
+  field_project:
+    plugin: sub_process
+    source: field_project
+    process:
+      target_id: tid
+  field_institution:
+    plugin: sub_process
+    source: field_institution
+    process:
+      target_id: tid
+  field_location: field_location
+  field_publication_date: field_publication_date
+  field_report:
+    plugin: sub_process
+    source: field_report
+    process:
+      target_id: fid
+      display: display
+      description: description
+destination:
+  plugin: entity:node
+migration_dependencies:
+  required:
+    - varietytrials_user
+    - varietytrials_file
+    - varietytrials_term

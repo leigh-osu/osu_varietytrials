@@ -1,0 +1,9 @@
+{
+    "name": "leigh-osu/osu_varietytrials",
+    "description": "Organic Variety Trial Reports (varietytrials.eorganic.info) site behaviour, and the one-time D7 eorg-variety7 migrations.",
+    "type": "drupal-custom-module",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^10 || ^11"
+    }
+}

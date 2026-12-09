@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Reports and Projects listings as an accordion.
+ *
+ * D7 used views_accordion (jQuery UI). Here each panel is a <details>
+ * element; the shared name attribute keeps one panel open at a time, as the
+ * D7 accordion did, and panels start closed.
+ */
+#}
+{% for panel in panels %}
+  <details class="vt-accordion" name="{{ accordion_name }}">
+    <summary class="vt-accordion__header">{{ panel.heading }}</summary>
+    <div class="vt-accordion__content">
+      {% for row in panel.rows %}
+        <div{{ row.attributes.addClass('views-row') }}>{{ row.content }}</div>
+      {% endfor %}
+    </div>
+  </details>
+{% endfor %}

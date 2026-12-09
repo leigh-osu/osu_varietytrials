@@ -1,0 +1,43 @@
+id: varietytrials_file
+label: 'D7 eorg-variety7 report files'
+migration_tags:
+  - varietytrials
+source:
+  # d7_file narrowed to the files a trial report actually references: the
+  # other 158 D7 rows are PDFs whose node was deleted and Feeds import
+  # leftovers.
+  plugin: varietytrials_report_file
+  key: migrate
+  scheme: public
+  constants:
+    # The agscid7 docroot, mounted read-only by docker-compose.d7files.yaml
+    # locally; on Acquia point this at the rsynced D7 files tree instead.
+    source_base_path: /var/www/d7
+process:
+  fid: fid
+  filename: filename
+  source_full_path:
+    -
+      plugin: concat
+      delimiter: /
+      source:
+        - constants/source_base_path
+        - filepath
+    -
+      plugin: urlencode
+  uri:
+    plugin: file_copy
+    source:
+      - '@source_full_path'
+      - uri
+  filemime: filemime
+  status: status
+  created: timestamp
+  changed: timestamp
+  # File owners are blocked or anonymous D7 accounts almost throughout; the
+  # files belong to the install account.
+  uid:
+    plugin: default_value
+    default_value: 1
+destination:
+  plugin: entity:file

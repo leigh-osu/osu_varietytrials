@@ -1,0 +1,11 @@
+name: 'OSU Variety Trials Migrate'
+type: module
+description: 'One-time D7 eorg-variety7 → D10 migrations for the Organic Variety Trial Reports site. Uninstall after cutover.'
+package: OSU
+core_version_requirement: ^10 || ^11
+dependencies:
+  - osu_varietytrials:osu_varietytrials
+  - drupal:migrate
+  - drupal:migrate_drupal
+  - drupal:file
+version: '1.0.0'

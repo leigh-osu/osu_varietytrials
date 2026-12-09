@@ -1,0 +1,25 @@
+id: varietytrials_term
+label: 'D7 eorg-variety7 taxonomy terms'
+migration_tags:
+  - varietytrials
+source:
+  plugin: d7_taxonomy_term
+  key: migrate
+  bundle:
+    - variety_trial_tags
+    - project
+    - institution
+process:
+  # tids are preserved 1:1; D10 vocabulary ids equal the D7 machine names.
+  # The vocabularies are flat, so there is no parent to carry.
+  tid: tid
+  vid: machine_name
+  name: name
+  description/value: description
+  description/format:
+    plugin: default_value
+    source: format
+    default_value: filtered_html
+  weight: weight
+destination:
+  plugin: entity:taxonomy_term

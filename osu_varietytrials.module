@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * @file
+ * Organic Variety Trial Reports site behaviour.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function osu_varietytrials_theme(): array {
+  return [
+    'varietytrials_footer' => [
+      'variables' => [],
+    ],
+    'varietytrials_logo' => [
+      'variables' => ['src' => NULL],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter() for views_view_unformatted.
+ *
+ * The Reports and Projects listings are accordions (views_accordion on D7):
+ * one template serves every display of both views.
+ */
+function osu_varietytrials_theme_suggestions_views_view_unformatted_alter(array &$suggestions, array $variables): void {
+  if (in_array($variables['view']->id(), ['reports', 'projects'], TRUE)) {
+    $suggestions[] = 'views_view_unformatted__varietytrials_accordion';
+  }
+}
+
+/**
+ * Implements hook_theme_registry_alter().
+ *
+ * Registers the accordion template from this module so it does not depend on
+ * which theme is active.
+ */
+function osu_varietytrials_theme_registry_alter(array &$theme_registry): void {
+  if (isset($theme_registry['views_view_unformatted'])) {
+    $path = \Drupal::service('extension.list.module')->getPath('osu_varietytrials') . '/templates';
+    $theme_registry['views_view_unformatted__varietytrials_accordion'] = [
+      'template' => 'views-view-unformatted--varietytrials-accordion',
+      'path' => $path,
+      'base hook' => 'views_view_unformatted',
+    ] + $theme_registry['views_view_unformatted'];
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views_view_unformatted.
+ *
+ * Builds the accordion panels. On Reports each row is its own panel, headed
+ * by the report title. On Projects the view groups by project, so the group
+ * title heads the panel and holds that project's rows.
+ */
+function osu_varietytrials_preprocess_views_view_unformatted(array &$variables): void {
+  $view = $variables['view'];
+  if (!in_array($view->id(), ['reports', 'projects'], TRUE)) {
+    return;
+  }
+  $variables['accordion_name'] = 'varietytrials-' . $view->id();
+  $variables['panels'] = [];
+  if ($view->id() === 'projects') {
+    $variables['panels'][] = [
+      'heading' => trim(strip_tags((string) ($variables['title'] ?? ''))),
+      'rows' => $variables['rows'],
+    ];
+    return;
+  }
+  foreach ($variables['rows'] as $row) {
+    $entity = $row['content']['#row']->_entity ?? NULL;
+    $variables['panels'][] = [
+      'heading' => $entity ? $entity->label() : '',
+      'rows' => [$row],
+    ];
+  }
+}

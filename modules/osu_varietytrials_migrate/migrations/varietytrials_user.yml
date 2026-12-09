@@ -1,0 +1,38 @@
+id: varietytrials_user
+label: 'D7 eorg-variety7 users (active accounts)'
+migration_tags:
+  - varietytrials
+source:
+  plugin: d7_user
+  key: migrate
+process:
+  # Blocked accounts (106 of 109) stay behind: status 0 is empty, so the row
+  # is skipped.
+  _active:
+    plugin: skip_on_empty
+    method: row
+    source: status
+  # D7 uid 1 (agadmin) is the D10 install account; the build script copies
+  # its name, mail and password hash onto D10 uid 1 instead.
+  uid:
+    -
+      plugin: static_map
+      source: uid
+      bypass: true
+      map:
+        1: ''
+    -
+      plugin: skip_on_empty
+      method: row
+  name: name
+  # D7 $S$ phpass hashes; verified by the core phpass module.
+  pass: pass
+  mail: mail
+  created: created
+  access: access
+  login: login
+  status: status
+  timezone: timezone
+  init: init
+destination:
+  plugin: entity:user

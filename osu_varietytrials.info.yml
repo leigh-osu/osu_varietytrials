@@ -1,0 +1,10 @@
+name: 'OSU Variety Trials'
+type: module
+description: 'Organic Variety Trial Reports site behaviour: the footer blocks and the report/project accordions.'
+package: OSU
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:views
+version: '1.0.0'
